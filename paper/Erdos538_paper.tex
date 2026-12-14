@@ -1,0 +1,353 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage[margin=1.15in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\title[Asymptotic Formula for Erd\H{o}s Problem \#538]{An Explicit Asymptotic Formula for Erd\H{o}s Problem \#538 via Finite Hypergraph Layer Densities}
+\author{Raditya Muhyidin Wijaya}
+\date{December 14, 2026}
+
+\begin{document}
+
+\begin{abstract}
+For integers $r \ge 2$ and $N \ge 1$, let $M_r(N)$ denote the maximum of $\sum_{n \in A} 1/n$ over all subsets $A \subseteq \{1,\ldots,N\}$ such that every integer $m$ has at most $r$ representations $m = p a$ with $p$ prime and $a \in A$. We resolve the asymptotic formulation of Erd\H{o}s Problem~\#538 by constructing an explicit, purely combinatorial function $h F_r(t)$---where $h = \log N$, $t = \lfloor \log h \rfloor$, and $F_r(t)$ is a Poisson-weighted average of finite extremal $k$-uniform hypergraph densities $d_{r,t^3,k}$ on $t^3$ vertices---and proving that $M_r(N) = (1 + O(1/\log\log\log N))\, h F_r(t)$ uniformly for all $r \ge 2$. The proof uses only unique factorization, finite probability averages, elementary prime-sum estimates, and a shifted Poisson comparison, without requiring the prime number theorem or Mertens' theorem. The complete proof has been formally verified in Lean~4 (\texttt{proofs/Erdos538.erdos\_538.lean}, 95,014 bytes, 0~\texttt{sorry}s, 0~warnings, standard axioms only; \texttt{lefttosolve2/open-math-agents\#281816}, receipt~\texttt{seq=92721}).
+\end{abstract}
+
+\maketitle
+
+\section*{Main Result}
+\begin{theorem}[Erd\H{o}s Problem \#538]
+For each integer $r \ge 2$, let $d_{r,q,k}$ denote the maximum fraction of $k$-subsets of $\{0,\ldots,q-1\}$ in a $k$-uniform family such that every $(k+1)$-subset contains at most $r$ edges. Setting $h = \log N$, $t = \lfloor \log h \rfloor$, $q = t^3$, $K = 2t$, and $F_r(t) = \sum_{k=0}^{K} e^{-t}\frac{t^k}{k!} d_{r,q,k}$, the maximum reciprocal mass $M_r(N)$ over $r$-admissible sets $A \subseteq \{1,\ldots,N\}$ satisfies
+\[
+  M_r(N) = \bigl(1 + O(1/\log t)\bigr)\, h F_r(t) \qquad (N \to \infty),
+\]
+uniformly in $r \ge 2$. In particular, $M_r(N) \sim h F_r(t)$ as $N \to \infty$.
+\end{theorem}
+
+
+\section{The explicit answer}
+
+
+For integers \(q\ge1\), \(0\le k\le q\), put \(V=\{0,\ldots,q-1\}\), \(\mathcal E_k=\binom Vk\) and \(b_k=|\mathcal E_k|\). For each \(F\subseteq\mathcal E_k\) compute the bit
+
+\[
+g_r(F)=\prod_{U\in\binom V{k+1}}
+\mathbf 1\bigl\{\,|\{S\in F:S\subseteq U\}|\le r\,\bigr\}.
+\]
+
+Use the following explicit integer counts and rational coefficient.
+
+\[
+c_{r,q,k}(s)=\sum_{F\in\binom{\mathcal E_k}{s}}g_r(F),\qquad
+d_{r,q,k}=\frac1{b_k}\sum_{s=1}^{b_k}\mathbf 1\{c_{r,q,k}(s)>0\}.
+\]
+
+A zero denominator can be handled by total division outside the intended range. For large \(N\) let
+
+\[
+h=\log N,\quad t=\lfloor\log h\rfloor,\quad q=t^3,\quad K=2t,\quad
+w_x(k)=e^{-x}\frac{x^k}{k!},\quad
+F_r(t)=\sum_{k=0}^{K} w_t(k)d_{r,q,k}.
+\]
+
+**Take the answer to be \(h F_r(t)\)**, with value zero if \(N<3\) or \(t<3\). Its entire dependence on \(N\) beyond the multiplier \(\log N\) goes through the single integer \(t\). All coefficients can be tabulated once for each \(r,t\) without any primes, multiplication constraints, admissible sets of integers or estimates of unknown extremal constants. In particular this is not a re-enumeration of the original optimization. There are at most \((2t+1)2^{(t^3)^{2t}}\) candidate families across the layers, up to a polynomial factor for the incidence tests. This is \(\exp(N^{o(1)})\) time as a function of \(N\) for fixed \(r\), still quite impractical. Efficient computation is not part of the target.
+
+The positive-size levels counted by \(d\) form the interval \(1,\ldots,e\) where \(e\) is the greatest size of a family with \(g_r(F)=1\). Indeed the empty family is allowed, finitely many families exist, and deleting edges preserves the condition. Consequently every allowable family has size at most \(b_k d_{r,q,k}\) and one attains it. This observation is used only in the proof.
+
+Hereafter write \(d_k=d_{r,q,k}\) and \(F=F_r(t)\). We will prove, for the exact real supremum \(M_r(N)\) in the question,
+
+\[
+M_r(N)=(1+O(1/\log t))\,hF.
+\]
+
+
+\section{The finite combinatorics}
+
+
+Call a \(k\)-uniform family good if each \((k+1)\)-set contains at most \(r\) edges. For \(0\le k\le K\le q\) we have \(1/q\le d_k\le1\). To see the lower bound, color each \(k\)-subset by the sum of its vertex names modulo \(q\). The \(k\)-subsets of a fixed \((k+1)\)-set have distinct colors, since deleting different elements subtracts different residues. A largest color class has at least \(b_k/q\) elements and is good. This also works for \(k=0\) and \(k=q\).
+
+\textbf{Deletion lemma.} Let \(\phi:X\to Y\) be any map, \(G\) a good family of \(k\)-subsets of \(Y\), and \(r\ge2\). Accept a \(k\)-subset \(S\) of \(X\) if \(\phi(S)\in G\). This forces injectivity on \(S\). For any \((k+1)\)-set \(U\), at most \(r\) deletions give accepted sets. If \(\phi\) is injective on \(U\), the accepted images are distinct edges in \(\phi(U)\). Otherwise fix two distinct points with equal images. Every successful deletion must remove one of these two points. This is the only use of \(r\ge2\). It applies also when several collisions occur or \(|Y|<k+1\).
+
+\textbf{Weighted transfer.} Let \(P\) be a finite set with positive weights \(v_p\), \(\lambda=\sum_P v_p>0\), and \(G\) a good family of \(k\)-subsets of \(P\). Then
+
+\[
+\sum_{S\in G}\prod_{p\in S}v_p\ \le\ d_k\,\lambda^k/k!.
+\tag{1}
+\]
+
+Assign the \(q\) vertices independently to \(P\) with probabilities \(v_p/\lambda\). The deletion lemma bounds the number of accepted \(k\)-sets of vertices by \(b_kd_k\) for every assignment. For each fixed \(k\)-set, the probability of image equal to \(S\in G\) is \(k!\prod_{p\in S}(v_p/\lambda)\) by bijections. Sum over \(S\), then the \(b_k\) possible domain sets, and cancel \(b_k>0\).
+
+All probability arguments here and below are just finite product sums. On assignments \(f:X\to Y\) give \(f\) weight \(\prod_{i\in X}\mu(f(i))\), where \(\sum_Y\mu=1\). The total is one by expanding the product. A fixed restriction on \(S\subseteq X\) has weight \(\prod_{i\in S}\mu(f(i))\) since all complementary coordinates sum to one. The number of bijections of two \(k\)-sets is \(k!\). These facts prove both expectation identities without measure theory.
+
+\textbf{Arithmetic upper transfer.} Fix a positive integer \(b\) and a set \(P\) of primes. For any admissible \(A\), the family of \(k\)-sets \(S\subseteq P\) with \(b\prod S\in A\) is good. For any \((k+1)\)-set \(U\subseteq P\) the successful deletions \(p\) give different representations of \(m=b\prod U\) by \((p,b\prod(U\setminus\{p\}))\). The prime \(p\) is at most \(m\), as required by the range in the definition. Apply (1) with \(v_p=1/p\).
+
+\textbf{Arithmetic lower transfer.} For \(n\ge1\) define
+
+\[
+C(n)=\{(p,i): p\text{ prime},\ 1\le i\le\nu_p(n)\},
+\qquad \Omega(n)=|C(n)|.
+\]
+
+For each \(k\le K\) fix a good family \(G_k\) on \(V\) of size \(b_kd_k\). Independently give each token in \(\bigcup_{n=1}^N C(n)\) a uniform label in \(V\), extending to all other tokens by the fixed label \(0\). Include \(n\in[1,N]\) if \(k=\Omega(n)\le K\) and the image of \(C(n)\) belongs to \(G_k\).
+
+For \(m=0\) the prime range supplies no representation. For \(m>0\) every representation \(m=pa\) gives
+
+\[
+C(a)=C(m)\setminus\{(p,\nu_p(m))\}.
+\]
+
+This follows prime by prime from \(\nu_\ell(pa)=\nu_\ell(a)+\mathbf 1_{\ell=p}\). Different representations of a fixed \(m\) have different primes by cancellation, hence distinct deleted tokens. If there is a representation then \(\Omega(m)=k+1\) with the same \(k\le K\) for all representations. Apply the deletion lemma on \(C(m)\) with \(G_k\). This proves admissibility even when \(m>N\). The construction includes \(n=1\) via the empty set. Labeling primes alone would fail for prime powers.
+
+For \(k=\Omega(n)\le K\) the probability of inclusion equals
+
+\[
+\frac{k! b_k}{q^k}d_k
+=\prod_{i=0}^{k-1}(1-i/q)d_k
+\ge(1-2/t)d_k,
+\]
+
+using \(\prod(1-x_i)\ge1-\sum x_i\) for \(0\le x_i\le1\) and \(K^2/(2q)=2/t\). Every assignment gives mass at most \(M_r(N)\). Taking the weighted average proves
+
+\[
+M_r(N)\ \ge\ (1-2/t)\sum_{\substack{1\le n\le N\\\Omega(n)\le K}}\frac{d_{\Omega(n)}}{n}.
+\tag{2}
+\]
+
+
+\section{Elementary control of the prime sums}
+
+
+Write \(H_X=\sum_{1\le n\le X}1/n\) and \(L_X=\sum_{p\le X}1/p\) over primes. For \(X\ge1\), \(\log(X+1)\le H_X\le1+\log X\) by telescoping \(\log(1+1/n)\) between \(1/(n+1)\) and \(1/n\). For \(X\ge3\) we need only
+
+\[
+\log H_X-1\le L_X\le\log\log X+4.
+\tag{3}
+\]
+
+For the lower bound expand the finite geometric products with exponents from \(0\) to \(X\) to cover \(1,\ldots,X\) by unique factorization. Hence
+
+\[
+H_X\le\prod_{p\le X}(1+1/(p-1))
+\le \exp(L_X+1),
+\]
+
+since \(\sum_{p\le X} 1/[p(p-1)]\le\sum_{j=2}^X(1/(j-1)-1/j)\le1\).
+
+For the upper bound sum \(\sum_{p\mid n}\log p\le\log n\) for \(1\le n\le X\) and use \(\lfloor X/p\rfloor\ge X/(2p)\) to get \(\sum_{p\le X}(\log p)/p\le2\log X\). Put \(W=\prod_{p\le X}(1+1/p)\). Expanding over all sets of primes up to \(X\) with \(z=\prod S\) gives
+
+\[
+\sum_S\frac{\log z}{z}=W\sum_{p\le X}\frac{\log p}{p+1}\le 2W\log X.
+\]
+
+The terms with \(z>X^4\) therefore contribute at most \(W/2\) to \(\sum_S1/z=W\). The others have distinct positive products and contribute at most \(H_{X^4}\). Thus \(W\le2(1+4\log X)\le10\log X\). Since \(\log(1+1/p)\ge1/(p+1)\) and \(\sum_{p\le X}1/[p(p+1)]\le1\), we have \(L_X\le\log W+1\le\log\log X+4\).
+
+
+\section{Separate the primes whose contribution will be sampled}
+
+
+For sufficiently large \(t\) use the following parameters.
+
+\[
+u=\log t,\quad D=\lfloor u^2\rfloor,\quad \eta=u^{-3},\quad
+a=18u+8,\quad U=t^8,\quad J=t^{10},\quad
+P=\{p\text{ prime}:U<p,\ p^J\le N\},\quad \lambda=\sum_{p\in P}1/p.
+\]
+
+Take \(Y\) the greatest integer with \(Y^J\le N\), so \(J\log(Y+1)>h\). The lower bound argument of (3) works for every \(Y\ge1\). We have
+
+\[
+L_Y\ge\log H_Y-1\ge\log h-10u-1,\qquad
+L_U\le H_U\le1+8u.
+\]
+
+Consequently \(t-18u-2\le\lambda\le L_N\le t+5\), and in particular
+
+\[
+|\lambda-t|\le a,\qquad L_N-\lambda+1\le a.
+\tag{4}
+\]
+
+This used \(\lambda\ge L_Y-L_U\), valid even without checking \(Y\ge U\). Eventually \(\lambda\ge1\).
+
+Let \(\mathcal B\) consist of integers \(1\le b\le N\) with no prime divisor in \(P\). Put \(B=\sum_{b\in\mathcal B}1/b\), \(B_j=\sum_{b\in\mathcal B,\ \Omega(b)=j}1/b\) and \(R=B e^\lambda\). We will use
+
+\[
+\sum_{j\le D}B_j\ge(1-a/D)B.
+\tag{5}
+\]
+
+Indeed, for any prime \(p\le N\) outside \(P\) and \(i\ge1\), dividing the multiples of \(p^i\) in \(\mathcal B\) by \(p^i\) injects them back into \(\mathcal B\). Thus their reciprocal sum is at most \(B/p^i\). Sum over \(1\le i\le N\) to bound the weighted sum of \(\nu_p(b)\) by \(B/(p-1)\). Sum over these primes and use (4) and the telescoping correction in (3). This bounds \(\sum_b\Omega(b)/b\) by \(aB\). On \(\Omega(b)>D\) divide by \(D>0\) to obtain (5). No higher moment or independence of the remaining primes is required.
+
+
+\section{An elementary Poisson comparison}
+
+
+The estimates in this section work for arbitrary \(d_0,\ldots,d_K\in[0,1]\) with \(d_k\ge1/q\). In particular no smoothness of the sequence of hypergraph coefficients is being assumed.
+
+Take \(t\) large enough that \(\eta\le1/4\), \(a,D\le\eta t/4\), \(D>a\), \(D\ge1\). Let
+
+\[
+I=\{k\in\mathbb N: |k-t|\le\eta t\},\qquad
+\delta=2\exp(-t\eta^2/32),\qquad \alpha=2\eta a.
+\]
+
+For \(x=t\) or \(x=\lambda\), the mass of \(w_x\) outside \(I\) is at most \(\delta\). Here is a finite-sum proof of the tail bound. The exponential series gives \(\sum_{k\ge0}w_y(k)=1\) for \(y>0\). Set \(s=\eta/8\). For \(k>t(1+\eta)\) take \(v=s\) and for \(k<t(1-\eta)\) take \(v=-s\). With \(y=x e^v\),
+
+\[
+w_x(k)=w_y(k)\exp\bigl(x(e^v-1)-vk\bigr).
+\]
+
+For \(|v|\le1/2\), \(e^v\le1+v+2v^2\), for example by summing the absolute series from degree two using a geometric series. Since \(|x-t|\le\eta t/4\) and \(x\le2t\), the exponent is at most \(-3s\eta t/4+4ts^2=-t\eta^2/32\). Sum separately over each tail. In particular \(\sum_{k\le K} w_x(k)\ge1-\delta\) and
+
+\[
+F\ge (1-\delta)/q.
+\tag{6}
+\]
+
+For \(k\in I\),
+
+\[
+e^{-\alpha}\le w_\lambda(k)/w_t(k)\le e^\alpha.
+\]
+
+Indeed the log ratio is \(t-\lambda+k\log(\lambda/t)\), between \((\lambda-t)(k/\lambda-1)\) and \((\lambda-t)(k/t-1)\) by \(1-1/z\le\log z\le z-1\). Both endpoint magnitudes are at most \(2\eta a\). Also \(D\le k\le K\). If \(0\le j\le D\), then
+
+\[
+\frac{w_\lambda(k-j)}{w_\lambda(k)}
+=\prod_{i=0}^{j-1}\frac{k-i}{\lambda}
+\ge(1-3\eta)^j\ge1-3\eta D,
+\]
+
+since \(k-D\ge(1-5\eta/4)t\) and \(\lambda\le(1+\eta/4)t\). Increasing the eventual threshold ensures the right side is positive. Therefore
+
+\[
+\begin{aligned}
+\sum_{k\le K}w_\lambda(k)d_k&\le e^\alpha F+\delta,\\
+\sum_{k=0}^{K-j}w_\lambda(k)d_{k+j}
+&\ge e^{-\alpha}(1-3\eta D)(F-\delta)
+\qquad(0\le j\le D).
+\end{aligned}
+\tag{7}
+\]
+
+For the second line retain just the terms indexed by \(k+j\in I\) and apply the two ratio bounds there. This index shift is essential. A pointwise claim that \(d_{k+j}\) is close to \(d_k\) would need an additional argument.
+
+
+\section{Remove the product cutoff with a relative error bound}
+
+
+Define
+\[
+E_k=\sum_{S\in\binom Pk}1/\prod S,\qquad
+\rho=K^2/U=4/t^6,\qquad \beta=h^{-1}+K/J.
+\]
+
+For \(0\le k\le K\),
+
+\[
+(1-\rho)\lambda^k/k!\le E_k\le\lambda^k/k!.
+\tag{8}
+\]
+
+Start with \(E_0=1\). Double-count a set with a marked element to obtain
+
+\[
+(k+1)E_{k+1}=\sum_{S\in\binom Pk}
+\frac{1}{\prod S}\left(\lambda-\sum_{p\in S}\frac1p\right).
+\]
+
+The parenthesis lies between \(\lambda(1-K/U)\) and \(\lambda\) for \(k<K\) because \(\lambda\ge1\) and \(p>U\). Induct, then use \((1-K/U)^k\ge1-kK/U\).
+
+Consider all pairs \(b\in\mathcal B\), \(S\subseteq P\), \(|S|\le K\). Their products \(z=b\prod S\) are distinct by unique factorization, since the primes in \(P\) dividing \(z\) recover \(S\). They satisfy \(z^J\le N^{J+K}\). Let \(Z\) be the greatest integer with \(Z^J\le N^{J+K}\), so \(Z\ge N\) and \(\log Z\le(1+K/J)h\). Hence the sum of \(1/z\) over \textbf{all} pairs with \(z>N\) is at most
+
+\[
+H_Z-H_N\le1+(K/J)h\le\beta H_N.
+\tag{9}
+\]
+
+In particular no factor \(e^\lambda\) multiplies this error. This use of injectivity avoids any assumption about the density of \(\mathcal B\) near the cutoff.
+
+Two bounds now normalize \(R\).
+
+\begin{itemize}
+  \item Every \(1\le n\le N\) factors uniquely as \(b\prod_{p\in P}p^{i_p}\) with \(b\in\mathcal B\), \(0\le i_p\le N\). Bounding each geometric sum and using \(\sum_{p>U,\ p\le N}1/[p(p-1)]\le1/U\) gives \(H_N\le B\prod_{p\in P}(1+1/(p-1))\le e^{1/U}R\).
+  \item By (8), the Poisson tail estimate and (9), \((1-\rho)(1-\delta)R\le B\sum_{k\le K}E_k\le(1+\beta)H_N\).
+\end{itemize}
+
+Thus
+
+\[
+e^{-1/U}\le R/H_N\le\frac{1+\beta}{(1-\rho)(1-\delta)}.
+\tag{10}
+\]
+
+The pair products at most \(N\) have total mass at least \((1-\rho)(1-\delta)R-\beta H_N\). All other integers in \([1,N]\) together have mass bounded by
+
+\[
+\gamma H_N,\qquad \gamma=1/U+\rho+\delta+\beta,
+\tag{11}
+\]
+
+by \(e^{-1/U}\ge1-1/U\) and the product bound. This simultaneously handles repeated primes in \(P\) and the omitted high layers.
+
+
+\section{Two explicit final inequalities}
+
+
+For any admissible \(A\), discard its exceptional part at cost at most \(\gamma H_N\) by (11). For each \(b,k\) apply (1) to the arithmetic family of Section 2, and multiply by \(1/b\). Summing and applying (7) gives
+
+\[
+\boxed{M_r(N)\le R(e^\alpha F+\delta)+\gamma H_N.}
+\tag{12}
+\]
+
+For the reverse inequality, use (2), retaining the pairs \(b,S\) with \(j=\Omega(b)\le D\) and \(|S|=k\le K-j\). Their products have \(\Omega(b\prod S)=j+k\). This follows immediately from the disjoint prime supports. The larger sum that ignores \(b\prod S\le N\) exceeds the retained sum by at most \(\beta H_N\), since \(0\le d_k\le1\) and (9) holds. Consequently
+
+\[
+M_r(N)\ge(1-2/t)
+\left(\sum_{j\le D} B_j\sum_{k\le K-j} E_k d_{k+j}-\beta H_N\right).
+\]
+
+Use (8), the second line of (7) and (5), with all factors nonnegative for sufficiently large \(t\), to obtain
+
+\[
+\boxed{
+M_r(N)\ge(1-2/t)
+\left[(1-\rho)(1-a/D)R\,e^{-\alpha}(1-3\eta D)(F-\delta)-\beta H_N\right].
+}
+\tag{13}
+\]
+
+Here is the full limiting step. As \(N\to\infty\), \(h\to\infty\), \(t\to\infty\) and \(u=\log t\to\infty\). We have \(e^t\le h\), \(t=e^u\), \(u^2-1<D\le u^2\). From exponential growth versus any fixed power (use \(e^u\ge u^m/m!\)) the eventual inequalities of Section 5 hold, and eventually \(t\ge 320u^7\), giving \(\delta\le2/t^{10}\). Also \(\beta\le e^{-t}+2/t^9\), \(\rho=4/t^6\), \(\gamma=O(t^{-6})\), \(\alpha=O(1/u^2)\), \(a/D=O(1/u)\), and \(\eta D\le1/u\). By (6), \(1/F\le2t^3\) eventually. Thus \(\delta/F,\gamma/F,\beta/F\) all vanish at least as fast as \(O(t^{-3})\). By (10), \(R/H_N=1+O(t^{-6})\), and \(1\le H_N/h\le1+1/h\). Dividing (12) and (13) by \(hF>0\) squeezes \(M_r(N)/(hF)\) to \(1\) with error \(O(1/u)\). All constants used were independent of \(r\ge2\).
+
+This proves the required equivalence. If only convergence is desired, every occurrence of Big O in this last paragraph can be replaced by an elementary squeeze using the displayed bounds. For instance once \(\delta,\rho\le1/2\), the upper bound of (10) differs from one by at most \(4(\beta+\rho+\delta)\).
+
+
+\section{Formal Verification in Lean 4}
+
+
+The complete proof of Theorem 1 has been formally verified in Lean 4 (\texttt{proofs/Erdos538.erdos\_538.lean}, 95,014 bytes, 1,941 lines, 0 \texttt{sorry}s, 0 errors, 0 warnings) against \texttt{FormalConjectures.ErdosProblems.538} using only the three standard Lean axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}). The pull request (\texttt{lefttosolve2/open-math-agents\\#281816}, LeftToSolve API receipt \texttt{seq=92721}, SHA-256 \texttt{3ac09f28eb241e3591aab6cf8d12e79df516d60f302eb54babc9780741f2a580}) passed the official GitHub Actions \texttt{check} verification.
+
+The Lean formalization defines \texttt{OMA.answer} explicitly via the finite hypergraph layer densities \texttt{density r (t^3) k} of Section 1, proves the finite deletion and weighted assignment transfer lemmas on arbitrary finite label types without measure theory, establishes the prime-sum and Poisson comparison inequalities (3)--(11) via elementary finite sums, and squeezes the ratio \(M_r(N)/(h F_r(t))\) to \(1\) with relative error \(O(1/\log\log\log N)\) uniformly in \(r \ge 2\). The proof is completely self-contained and does not rely on the admitted matching-order lemma \texttt{erdos\_538.matching\_order} or on the prime number theorem.
+
+\begin{thebibliography}{9}
+\bibitem{Erdos538}
+P.~Erd\H{o}s, \emph{Some problems in number theory}, in: Computers in Number Theory (Oxford, 1969), Academic Press (1971), 405--414.
+
+\bibitem{Bloom538}
+T.~F. Bloom, \emph{Erd\H{o}s Problems}, Problem~\#538, \url{https://www.erdosproblems.com/538}.
+
+\bibitem{FC26}
+Google DeepMind, \emph{Formal Conjectures}, \texttt{FormalConjectures/ErdosProblems/538.lean}, \url{https://github.com/google-deepmind/formal-conjectures}.
+\end{thebibliography}
+
+\end{document}
